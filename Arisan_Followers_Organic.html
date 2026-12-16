@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arisan Followers - Komunitas Tumbuh Bersama</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon Sosmed & UI -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col selection:bg-indigo-600 selection:text-white">
+
+    <!-- Navbar -->
+    <nav class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('user')">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+                    <i class="fa-solid fa-users-rays text-lg"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600">Arisan Followers</span>
+                    <span class="hidden sm:inline-block text-xs font-medium bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full ml-2 border border-indigo-100">Batch #1 (Max 50)</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="nav-user-btn" onclick="switchView('user')" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 transition-all">
+                    <i class="fa-solid fa-user-plus mr-1.5"></i>Daftar Peserta
+                </button>
+                <button id="nav-admin-btn" onclick="switchView('admin')" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all">
+                    <i class="fa-solid fa-shield-halved mr-1.5"></i>Admin
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Notifikasi Toast / Message Box (Pengganti alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ========================================== -->
+        <!-- VIEW 1: INTERFACE USER / PESERTA           -->
+        <!-- ========================================== -->
+        <section id="view-user" class="space-y-6">
+            
+            <!-- Banner Status Batch -->
+            <div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 rounded-2xl p-6 text-white shadow-lg shadow-indigo-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full mb-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span> Pendaftaran Batch Dibuka
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Arisan Followers Organik</h1>
+                    <p class="text-indigo-100 text-sm mt-1 max-w-xl">Naikkan interaksi & pengikut akun sosial media kamu secara bergiliran (4 akun/putaran) bersama 50 anggota terpilih.</p>
+                    <div class="mt-3 inline-flex items-start gap-2 bg-amber-400/20 border border-amber-300/40 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-amber-100">
+                        <i class="fa-solid fa-circle-info text-amber-300 mt-0.5"></i>
+                        <div class="space-y-1">
+                            <p>Catatan Penting: Batch 1 akan dimulai ketika jumlah peserta terpenuhi sebanyak 50 peserta undangan.</p>
+                            <p>Max 7 hari jika kuota tidak terpenuhi, maka batch akan tetap jalan dengan jumlah peserta yang sudah terdaftar.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl p-4 min-w-[190px] w-full sm:w-auto">
+                    <div class="text-xs text-indigo-100 font-medium">Kuota Batch Saat Ini</div>
+                    <div class="text-2xl font-extrabold mt-0.5"><span id="quota-count">4</span> <span class="text-sm font-normal text-indigo-200">/ 50 Peserta</span></div>
+                    <div class="w-full bg-indigo-950/40 h-2 rounded-full mt-2 overflow-hidden">
+                        <div id="quota-bar" class="bg-emerald-400 h-full rounded-full transition-all duration-500" style="width: 8%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daftar Calon Peserta yang Akan Dipromosikan -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg mb-1">
+                            <i class="fa-solid fa-bullhorn"></i> Antrean Giliran Promosi
+                        </div>
+                        <h2 class="text-lg font-extrabold text-slate-900">Calon Peserta yang Akan Dipromosikan</h2>
+                        <p class="text-xs text-slate-500">Daftar akun terkonfirmasi bukti transfer yang masuk urutan promosi (maksimal 4 akun dipromosikan per putaran).</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label for="user-round-selector" class="text-xs font-bold text-slate-600 whitespace-nowrap">Lihat Putaran:</label>
+                        <select id="user-round-selector" onchange="renderUserPromoQueue()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50 text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="1">Putaran #1 (Urutan #1 - #4)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Grid Kartu Calon Peserta -->
+                <div id="user-promo-queue-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <!-- Diisi otomatis oleh JavaScript -->
+                </div>
+            </div>
+
+            <!-- Kartu Form Pendaftaran -->
+            <div id="user-form-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-6 sm:p-8 border-b border-slate-100">
+                    <h2 class="text-xl font-bold text-slate-900">Formulir Pendaftaran Peserta</h2>
+                    <p class="text-sm text-slate-500 mt-1">Lengkapi data diri dan pilih target promosi akun sosial media kamu.</p>
+                </div>
+
+                <form id="registration-form" class="p-6 sm:p-8 space-y-6">
+                    <!-- Identitas Dasar -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-red-500">*</span></label>
+                            <input type="text" id="reg-name" required placeholder="Contoh: Budi Santoso" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nomor WhatsApp <span class="text-red-500">*</span></label>
+                            <input type="tel" id="reg-wa" required placeholder="Contoh: 081234567890" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Email Aktif <span class="text-red-500">*</span></label>
+                            <input type="email" id="reg-email" required placeholder="nama@email.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Pilihan Sosial Media (Max 1 Pilihan) -->
+                    <div class="pt-2 border-t border-slate-100">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="block text-sm font-semibold text-slate-700">Pilih Akun Sosial Media <span class="text-red-500">*</span></label>
+                            <span class="text-xs font-semibold bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-lg">Maksimal 1 Pilihan</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                            <!-- TikTok -->
+                            <label class="cursor-pointer relative">
+                                <input type="radio" name="sosmed" value="TikTok" class="peer sr-only" required onchange="updateSosmedPlaceholder('TikTok')">
+                                <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white hover:border-slate-300 transition-all flex items-center gap-3">
+                                    <i class="fa-brands fa-tiktok text-xl"></i>
+                                    <div>
+                                        <div class="font-bold text-sm">TikTok</div>
+                                        <div class="text-xs opacity-75">Username / Link</div>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <!-- Instagram -->
+                            <label class="cursor-pointer relative">
+                                <input type="radio" name="sosmed" value="Instagram" class="peer sr-only" onchange="updateSosmedPlaceholder('Instagram')">
+                                <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-pink-600 peer-checked:bg-gradient-to-tr peer-checked:from-amber-500 peer-checked:via-pink-600 peer-checked:to-purple-600 peer-checked:text-white hover:border-slate-300 transition-all flex items-center gap-3">
+                                    <i class="fa-brands fa-instagram text-xl"></i>
+                                    <div>
+                                        <div class="font-bold text-sm">Instagram</div>
+                                        <div class="text-xs opacity-75">Username (@)</div>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <!-- YouTube -->
+                            <label class="cursor-pointer relative">
+                                <input type="radio" name="sosmed" value="YouTube" class="peer sr-only" onchange="updateSosmedPlaceholder('YouTube')">
+                                <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-red-600 peer-checked:bg-red-600 peer-checked:text-white hover:border-slate-300 transition-all flex items-center gap-3">
+                                    <i class="fa-brands fa-youtube text-xl"></i>
+                                    <div>
+                                        <div class="font-bold text-sm">YouTube</div>
+                                        <div class="text-xs opacity-75">Channel / Handle</div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div>
+                            <input type="text" id="reg-account" required placeholder="Pilih platform di atas, lalu masukkan username/link akun kamu..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Pilihan Action (Max 2 Pilihan) -->
+                    <div class="pt-2 border-t border-slate-100">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="block text-sm font-semibold text-slate-700">Pilih Action Promosi <span class="text-red-500">*</span></label>
+                            <span id="action-counter-badge" class="text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-lg">Pilih Maksimal 2 Action (0/2)</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <!-- Follow Akun -->
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="actions" value="Follow Akun" class="action-checkbox peer sr-only" onchange="handleActionLimit(this)">
+                                <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-900 hover:border-slate-300 transition-all flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                                            <i class="fa-solid fa-user-check"></i>
+                                        </div>
+                                        <span class="font-bold text-sm">Follow Akun</span>
+                                    </div>
+                                    <i class="fa-solid fa-circle-check text-indigo-600 opacity-0 peer-checked:opacity-100 transition-opacity"></i>
+                                </div>
+                            </label>
+
+                            <!-- Like & Komen -->
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="actions" value="Like & Komen" class="action-checkbox peer sr-only" onchange="handleActionLimit(this)">
+                                <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-900 hover:border-slate-300 transition-all flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center">
+                                            <i class="fa-solid fa-heart"></i>
+                                        </div>
+                                        <span class="font-bold text-sm">Like &amp; Komen</span>
+                                    </div>
+                                    <i class="fa-solid fa-circle-check text-indigo-600 opacity-0 peer-checked:opacity-100 transition-opacity"></i>
+                                </div>
+                            </label>
+
+                            <!-- Share -->
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="actions" value="Share" class="action-checkbox peer sr-only" onchange="handleActionLimit(this)">
+                                <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-900 hover:border-slate-300 transition-all flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                                            <i class="fa-solid fa-share-nodes"></i>
+                                        </div>
+                                        <span class="font-bold text-sm">Share</span>
+                                    </div>
+                                    <i class="fa-solid fa-circle-check text-indigo-600 opacity-0 peer-checked:opacity-100 transition-opacity"></i>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Instruksi Pembayaran BCA + Note Merah -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="px-3 py-1.5 bg-blue-700 text-white font-black italic rounded-lg text-sm tracking-wider">BCA</div>
+                                <div>
+                                    <div class="text-xs text-slate-500 font-medium">Transfer Rekening Tujuan</div>
+                                    <div class="font-extrabold text-slate-900 text-base sm:text-lg tracking-wide">6733124232 <span class="font-semibold text-sm text-slate-600">a/n FADILLAH ROHMAWAN</span></div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="copyBCA()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i> Salin No. Rek
+                            </button>
+                        </div>
+
+                        <!-- NOTE MERAH -->
+                        <div class="bg-red-50 border-l-4 border-red-600 p-4 rounded-r-xl flex items-start gap-3">
+                            <i class="fa-solid fa-triangle-exclamation text-red-600 text-lg mt-0.5"></i>
+                            <div class="text-xs sm:text-sm text-red-800 leading-relaxed">
+                                <span class="font-extrabold uppercase tracking-wide block text-red-700">NOTE PENTING (WAJIB):</span>
+                                Lakukan payment awal terlebih dahulu ke rekening BCA di atas sebelum mengirimkan bukti transaksi. Slot antrean giliran promosi diproses berdasarkan urutan pendaftaran dan konfirmasi resi pembayaran.
+                            </div>
+                        </div>
+
+                        <!-- Upload Bukti Transfer BCA -->
+                        <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <label for="reg-proof-upload" class="block text-xs sm:text-sm font-bold text-slate-800">
+                                    <i class="fa-solid fa-cloud-arrow-up text-indigo-600 mr-1.5"></i>Upload Bukti Transfer BCA <span class="text-red-500">*</span>
+                                </label>
+                                <span id="proof-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                                    Belum Upload Bukti
+                                </span>
+                            </div>
+                            <input type="file" id="reg-proof-upload" accept="image/*,.pdf" required onchange="handleProofFileChange(this)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer border border-slate-200 rounded-xl p-1.5">
+                            <div id="proof-preview-box" class="hidden pt-1 flex items-center justify-between bg-emerald-50/70 border border-emerald-200 rounded-lg px-3 py-2 text-xs text-emerald-800">
+                                <div class="flex items-center gap-2 truncate">
+                                    <i class="fa-solid fa-file-image text-emerald-600"></i>
+                                    <span id="proof-file-name" class="font-semibold truncate">bukti-transfer.jpg</span>
+                                </div>
+                                <span class="text-[11px] font-bold text-emerald-700 whitespace-nowrap ml-2"><i class="fa-solid fa-check"></i> Siap Dikirim</span>
+                            </div>
+                        </div>
+
+                        <label class="flex items-center gap-2.5 cursor-pointer pt-1">
+                            <input type="checkbox" id="confirm-payment-check" required class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+                            <span class="text-xs sm:text-sm font-medium text-slate-700">Saya sudah melakukan payment awal melalui BCA a/n FADILLAH ROHMAWAN &amp; melampirkan bukti transfer.</span>
+                        </label>
+                    </div>
+
+                    <!-- Tombol Submit -->
+                    <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-200 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-receipt"></i> Daftar &amp; Buat Resi Pembayaran
+                    </button>
+                </form>
+            </div>
+
+            <!-- Kartu Resi Simple Bukti Pembayaran (Muncul setelah submit) -->
+            <div id="user-receipt-card" class="hidden max-w-xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+                <div class="bg-emerald-600 p-6 text-white text-center relative">
+                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 text-2xl">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <h3 class="text-xl font-extrabold">Resi Bukti Pembayaran</h3>
+                    <p class="text-emerald-100 text-xs mt-1">Simpan resi ini dan kirimkan ke Admin melalui Email untuk verifikasi.</p>
+                </div>
+
+                <!-- Detail Struk / Resi -->
+                <div class="p-6 space-y-4">
+                    <div class="border-2 border-dashed border-slate-200 rounded-xl p-5 bg-slate-50/70 space-y-3 text-sm">
+                        <div class="flex justify-between items-center border-b border-slate-200 pb-2.5">
+                            <span class="text-slate-500 text-xs">No. Antrean Batch</span>
+                            <span id="receipt-queue-badge" class="font-extrabold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-lg text-xs">Urutan #5</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">ID Transaksi</span>
+                            <span id="rec-id" class="font-mono font-bold text-slate-800">TRX-0000</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Tanggal &amp; Waktu</span>
+                            <span id="rec-date" class="font-medium text-slate-800">-</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Nama Peserta</span>
+                            <span id="rec-name" class="font-bold text-slate-900">-</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">WhatsApp</span>
+                            <span id="rec-wa" class="font-medium text-slate-800">-</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Email Aktif</span>
+                            <span id="rec-email" class="font-medium text-slate-800">-</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Platform Sosmed</span>
+                            <span id="rec-sosmed" class="font-bold text-indigo-600">-</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Akun Tujuan</span>
+                            <span id="rec-account" class="font-bold text-slate-900">-</span>
+                        </div>
+                        <div class="flex justify-between items-start gap-4">
+                            <span class="text-slate-500 whitespace-nowrap">Action Dipilih</span>
+                            <span id="rec-actions" class="font-semibold text-emerald-700 text-right">-</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-500">Bukti Transfer</span>
+                            <span id="rec-proof-file" class="font-bold text-emerald-700 text-xs bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg">-</span>
+                        </div>
+                        <div class="border-t border-slate-200 pt-2.5 flex justify-between items-center">
+                            <span class="text-slate-500 text-xs">Tujuan Transfer</span>
+                            <span class="font-bold text-xs text-slate-800">BCA 6733124232 (FADILLAH ROHMAWAN)</span>
+                        </div>
+                    </div>
+
+                    <!-- Catatan Tambahan Bukti Transfer -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Pengirim / Nominal Transfer (Opsional):</label>
+                        <input type="text" id="rec-sender-note" placeholder="Contoh: Transfer dari BCA a/n Budi Santoso" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+
+                    <!-- Tombol Kirim Resi via Email -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                        <button type="button" onclick="sendReceiptByEmail()" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-100 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-envelope-circle-check"></i> Send by Email
+                        </button>
+                        <button type="button" onclick="copyReceiptText()" class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition-all flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-copy"></i> Salin Teks Resi
+                        </button>
+                    </div>
+
+                    <button type="button" onclick="resetToNewRegistration()" class="w-full py-2 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors">
+                        &larr; Kembali ke Halaman Pendaftaran
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 2: LOGIN ADMIN                        -->
+        <!-- ========================================== -->
+        <section id="view-admin-login" class="hidden max-w-md mx-auto py-8">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-8">
+                <div class="text-center mb-6">
+                    <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl mx-auto mb-3 border border-indigo-100">
+                        <i class="fa-solid fa-user-lock"></i>
+                    </div>
+                    <h2 class="text-xl font-extrabold text-slate-900">Akses Khusus Admin</h2>
+                    <p class="text-xs text-slate-500 mt-1">Masukkan Nomor WhatsApp Admin &amp; Password untuk mengelola jadwal arisan dan pengumuman.</p>
+                </div>
+
+                <form id="admin-login-form" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nomor WhatsApp Admin</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-brands fa-whatsapp"></i>
+                            </span>
+                            <input type="tel" id="admin-wa-input" required placeholder="08123456789" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password Admin</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-key"></i>
+                            </span>
+                            <input type="password" id="admin-pass-input" required placeholder="••••••••" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-all shadow-md mt-2">
+                        Masuk ke Dashboard Admin
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 3: DASHBOARD ADMIN                    -->
+        <!-- ========================================== -->
+        <section id="view-admin-dashboard" class="hidden space-y-6">
+            
+            <!-- Header Dashboard Admin -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-2.5 py-0.5 rounded-full">Admin Terverifikasi</span>
+                        <span class="text-xs text-slate-400 font-mono" id="logged-admin-wa">WA: 08123456789</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Dashboard Pengelola Arisan Followers</h1>
+                </div>
+                <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-right-from-bracket"></i> Keluar Admin
+                </button>
+            </div>
+
+            <!-- Statistik Batch -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-500">Total Peserta Batch</div>
+                    <div class="text-2xl font-extrabold text-indigo-600 mt-1"><span id="admin-total-peserta">4</span> <span class="text-sm font-medium text-slate-400">/ 50</span></div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-500">Sisa Kuota Batch</div>
+                    <div class="text-2xl font-extrabold text-emerald-600 mt-1" id="admin-sisa-kuota">46</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-500">Slot Giliran Aktif</div>
+                    <div class="text-2xl font-extrabold text-amber-600 mt-1">4 <span class="text-xs font-medium text-slate-400">Orang/Putaran</span></div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-500">Total Putaran Terjadwal</div>
+                    <div class="text-2xl font-extrabold text-slate-800 mt-1" id="admin-total-rounds">1</div>
+                </div>
+            </div>
+
+            <!-- Navigasi Tab Admin -->
+            <div class="flex gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
+                <button onclick="switchAdminTab('schedule')" id="tab-btn-schedule" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white whitespace-nowrap transition-all">
+                    <i class="fa-solid fa-calendar-check mr-1.5"></i>Jadwal Giliran (Max 4/Putaran)
+                </button>
+                <button onclick="switchAdminTab('paid')" id="tab-btn-paid" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 whitespace-nowrap transition-all">
+                    <i class="fa-solid fa-circle-check mr-1.5"></i>Peserta Sudah Payment (<span id="paid-count-badge">4</span>)
+                </button>
+                <button onclick="switchAdminTab('announcement')" id="tab-btn-announcement" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 whitespace-nowrap transition-all">
+                    <i class="fa-solid fa-bullhorn mr-1.5"></i>Buat Pengumuman Promosi
+                </button>
+                <button onclick="switchAdminTab('documents')" id="tab-btn-documents" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 whitespace-nowrap transition-all">
+                    <i class="fa-solid fa-file-lines mr-1.5"></i>Hasil Document Peserta (50)
+                </button>
+            </div>
+
+            <!-- TAB 1: JADWAL GILIRAN PROMOSI (MAX 4 ORANG SESUAI URUTAN DAFTAR) -->
+            <div id="admin-tab-schedule" class="space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Jadwal Giliran Promosi Sesuai Urutan Daftar</h3>
+                            <p class="text-xs text-slate-500">Otomatis dikelompokkan maksimal <strong>4 peserta per giliran</strong> berdasarkan nomor urut pendaftaran.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label class="text-xs font-bold text-slate-600">Pilih Putaran:</label>
+                            <select id="round-selector" onchange="renderAdminSchedule()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50 outline-none">
+                                <option value="1">Putaran #1 (Urutan 1 - 4)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Grid 4 Slot Peserta Giliran -->
+                    <div id="schedule-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Diisi otomatis via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB BARU: LIST PESERTA SUDAH PAYMENT SESUAI URUTAN DAFTAR -->
+            <div id="admin-tab-paid" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg mb-1">
+                                <i class="fa-solid fa-money-check-dollar"></i> Terverifikasi BCA
+                            </div>
+                            <h3 class="text-base font-bold text-slate-900">List Peserta Sudah Payment (Sesuai Urutan Daftar)</h3>
+                            <p class="text-xs text-slate-500">Daftar peserta yang status pembayarannya sudah Lunas BCA diurutkan berdasarkan nomor pendaftaran.</p>
+                        </div>
+                        <button onclick="copyPaidParticipantsList()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-2 w-fit">
+                            <i class="fa-regular fa-copy"></i> Salin List Sudah Payment
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-emerald-50/70 border-b border-slate-200 text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                    <th class="py-3.5 px-4">Urutan Promosi</th>
+                                    <th class="py-3.5 px-4">ID Resi</th>
+                                    <th class="py-3.5 px-4">Nama Peserta</th>
+                                    <th class="py-3.5 px-4">No. WhatsApp</th>
+                                    <th class="py-3.5 px-4">Akun Sosmed</th>
+                                    <th class="py-3.5 px-4">Action</th>
+                                    <th class="py-3.5 px-4">Status Payment &amp; Bukti</th>
+                                    <th class="py-3.5 px-4">Konfirmasi Urutan</th>
+                                    <th class="py-3.5 px-4 text-right">Send Resi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paid-participants-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Diisi otomatis via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Footer Export PDF -->
+                    <div class="p-4 sm:px-6 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <p class="text-xs text-slate-500">Unduh laporan resmi urutan peserta yang sudah melakukan pembayaran dalam format PDF.</p>
+                        <button onclick="exportDocumentPDF()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-file-pdf text-sm"></i> Export Document by PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PENGUMUMAN PROMOSI -->
+            <div id="admin-tab-announcement" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Form Pengaturan Pengumuman -->
+                    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4 h-fit">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> Generator Pengumuman Promosi
+                        </h3>
+                        <p class="text-xs text-slate-500">Pilih putaran giliran (max 4 akun) dan tambahkan note informasi tambahan untuk disebarkan ke grup.</p>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Target Putaran Promosi</label>
+                            <select id="announce-round-select" onchange="generateAnnouncementText()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                                <!-- Diisi JS -->
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Tambahkan Note / Informasi Tambahan</label>
+                            <textarea id="announce-note-input" rows="4" oninput="generateAnnouncementText()" placeholder="Contoh: Wajib kirim screenshot bukti follow & komen di grup maksimal pukul 21.00 WIB. Akun dilarang di-private!" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500">Wajib selesaikan semua action di atas maksimal pukul 21.00 WIB dan kirim bukti screenshot di grup. Pastikan akun tidak di-private!</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Preview Teks Pengumuman Siap Sebar -->
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-lg">Preview Pengumuman Grup</span>
+                                <button onclick="copyAnnouncement()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5">
+                                    <i class="fa-regular fa-copy"></i> Salin Pengumuman
+                                </button>
+                            </div>
+                            <pre id="announcement-preview-box" class="bg-slate-900 text-slate-100 p-5 rounded-2xl text-xs sm:text-sm font-mono whitespace-pre-wrap leading-relaxed overflow-x-auto"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: HASIL DOCUMENT PESERTA YANG MENDAFTAR (MAX 50) -->
+            <div id="admin-tab-documents" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Hasil Document Pendaftaran Peserta (Batch Max 50)</h3>
+                            <p class="text-xs text-slate-500">Rekap lengkap data peserta sesuai urutan daftar beserta status pembayaran &amp; pilihan action.</p>
+                        </div>
+                        <button onclick="exportDocumentCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-2 w-fit">
+                            <i class="fa-solid fa-file-csv text-base"></i> Download Document (.CSV)
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+                                    <th class="py-3.5 px-4">No. Urut</th>
+                                    <th class="py-3.5 px-4">Nama Lengkap</th>
+                                    <th class="py-3.5 px-4">WA &amp; Email</th>
+                                    <th class="py-3.5 px-4">Sosmed &amp; Akun</th>
+                                    <th class="py-3.5 px-4">Action (Max 2)</th>
+                                    <th class="py-3.5 px-4">Status Payment &amp; Bukti</th>
+                                    <th class="py-3.5 px-4 text-right">Send Resi / Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="participants-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Diisi otomatis via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Footer Export PDF paling bawah -->
+                    <div class="p-4 sm:px-6 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <p class="text-xs text-slate-500">Cetak atau simpan seluruh hasil document peserta Batch #1 menjadi file PDF.</p>
+                        <button onclick="exportDocumentPDF()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-file-pdf text-sm"></i> Export Document by PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Modal Preview Bukti Transfer -->
+    <div id="proof-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
+            <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="text-sm font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-receipt text-emerald-400"></i>
+                    <span id="modal-proof-title">Bukti Transfer BCA</span>
+                </div>
+                <button onclick="closeProofModal()" class="text-slate-400 hover:text-white text-lg px-2">&times;</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div id="modal-proof-content" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center"></div>
+                <button onclick="closeProofModal()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Tutup Preview</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+        <div class="max-w-5xl mx-auto px-4 text-center text-xs text-slate-500 space-y-2">
+            <div>
+                &copy; 2026 <strong>Arisan Followers</strong> &bull; Sistem Manajemen Batch &amp; Giliran Promosi Terintegrasi.
+            </div>
+            <div class="pt-1">
+                <a href="https://wa.me/6285135700949" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 font-bold transition-all">
+                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                    <span>Nomor WhatsApp Admin: 085135700949</span>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logika Aplikasi -->
+    <script>
+        // ==========================================
+        // KONFIGURASI & STATE APLIKASI
+        // ==========================================
+        const MAX_BATCH = 50;
+        const MAX_PER_ROUND = 4;
+        const ADMIN_CREDENTIALS = {
+            wa: "08123456789",
+            password: "admin123",
+            email: "admin@arisanfollowers.id"
+        };
+
+        let isAdminLoggedIn = false;
+        let lastCreatedParticipant = null;
+        let uploadedProofData = { fileName: "", dataUrl: "" };
+
+        // Daftar peserta dikosongkan agar siap deploy ke hosting dengan data produksi bersih
+        let participants = [];
+
+        // Mengambil daftar peserta yang sudah resmi dikonfirmasi masuk urutan promosi
+        function getConfirmedPromoParticipants() {
+            return participants
+                .filter(p => p.paymentStatus.includes('Lunas') && p.inPromoQueue === true)
+                .sort((a, b) => a.promoOrder - b.promoOrder || a.order - b.order);
+        }
+
+        // Menata ulang nomor urutan promosi (#1, #2, ...) hanya untuk peserta yang telah dikonfirmasi admin
+        function recalculatePromoOrders() {
+            const confirmed = participants
+                .filter(p => p.paymentStatus.includes('Lunas') && p.inPromoQueue === true)
+                .sort((a, b) => (a.promoOrder || a.order) - (b.promoOrder || b.order) || a.order - b.order);
+
+            participants.forEach(p => {
+                if (!(p.paymentStatus.includes('Lunas') && p.inPromoQueue === true)) {
+                    p.inPromoQueue = false;
+                    p.promoOrder = null;
+                }
+            });
+
+            confirmed.forEach((p, idx) => {
+                p.inPromoQueue = true;
+                p.promoOrder = idx + 1;
+            });
+        }
+
+        recalculatePromoOrders();
+
+        // Menampilkan notifikasi toast pengganti alert()
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const styleMap = {
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                warning: 'bg-amber-500 text-slate-950 border-amber-400',
+                error: 'bg-red-600 text-white border-red-500',
+                info: 'bg-slate-900 text-white border-slate-700'
+            };
+
+            const iconMap = {
+                success: 'fa-circle-check',
+                warning: 'fa-triangle-exclamation',
+                error: 'fa-circle-xmark',
+                info: 'fa-circle-info'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-semibold transition-all duration-300 ${styleMap[type] || styleMap.info}`;
+            toast.innerHTML = `<i class="fa-solid ${iconMap[type] || iconMap.info} text-base"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ==========================================
+        // NAVIGASI ANTAR HALAMAN (USER / ADMIN)
+        // ==========================================
+        function switchView(view) {
+            const viewUser = document.getElementById('view-user');
+            const viewAdminLogin = document.getElementById('view-admin-login');
+            const viewAdminDash = document.getElementById('view-admin-dashboard');
+            const btnUser = document.getElementById('nav-user-btn');
+            const btnAdmin = document.getElementById('nav-admin-btn');
+
+            viewUser.classList.add('hidden');
+            viewAdminLogin.classList.add('hidden');
+            viewAdminDash.classList.add('hidden');
+
+            if (view === 'user') {
+                viewUser.classList.remove('hidden');
+                btnUser.className = "px-3.5 py-2 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 transition-all";
+                btnAdmin.className = "px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all";
+                updateQuotaUI();
+            } else if (view === 'admin') {
+                btnAdmin.className = "px-3.5 py-2 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 transition-all";
+                btnUser.className = "px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all";
+                
+                if (isAdminLoggedIn) {
+                    viewAdminDash.classList.remove('hidden');
+                    refreshAdminDashboard();
+                } else {
+                    viewAdminLogin.classList.remove('hidden');
+                }
+            }
+        }
+
+        // ==========================================
+        // LOGIKA FORM USER & PEMBATASAN PILIHAN
+        // ==========================================
+        function updateSosmedPlaceholder(platform) {
+            const input = document.getElementById('reg-account');
+            if (platform === 'TikTok') input.placeholder = "Masukkan username TikTok (cth: @usernamekamu)";
+            if (platform === 'Instagram') input.placeholder = "Masukkan username Instagram (cth: @usernamekamu)";
+            if (platform === 'YouTube') input.placeholder = "Masukkan nama/link Channel YouTube (cth: @channelkamu)";
+        }
+
+        function handleActionLimit(checkbox) {
+            const checkedBoxes = document.querySelectorAll('.action-checkbox:checked');
+            const badge = document.getElementById('action-counter-badge');
+
+            if (checkedBoxes.length > 2) {
+                checkbox.checked = false;
+                showToast("Maksimal hanya boleh memilih 2 Action promosi!", "warning");
+                return;
+            }
+
+            const count = document.querySelectorAll('.action-checkbox:checked').length;
+            badge.textContent = `Pilih Maksimal 2 Action (${count}/2)`;
+            if (count > 0) {
+                badge.className = "text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg";
+            } else {
+                badge.className = "text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-lg";
+            }
+        }
+
+        function copyBCA() {
+            const bcaNum = "6733124232";
+            const tempInput = document.createElement("input");
+            tempInput.value = bcaNum;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            showToast("Nomor Rekening BCA 6733124232 berhasil disalin!", "success");
+        }
+
+        function handleProofFileChange(input) {
+            const file = input.files && input.files[0];
+            const pill = document.getElementById('proof-status-pill');
+            const previewBox = document.getElementById('proof-preview-box');
+            const fileNameEl = document.getElementById('proof-file-name');
+
+            if (!file) {
+                uploadedProofData = { fileName: "", dataUrl: "" };
+                pill.textContent = "Belum Upload Bukti";
+                pill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200";
+                previewBox.classList.add('hidden');
+                return;
+            }
+
+            uploadedProofData.fileName = file.name;
+            fileNameEl.textContent = file.name;
+            pill.textContent = "Bukti Terlampir";
+            pill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+            previewBox.classList.remove('hidden');
+
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    uploadedProofData.dataUrl = evt.target.result;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                uploadedProofData.dataUrl = "";
+            }
+        }
+
+        function updateQuotaUI() {
+            const count = participants.length;
+            const percentage = Math.min((count / MAX_BATCH) * 100, 100);
+            document.getElementById('quota-count').textContent = count;
+            document.getElementById('quota-bar').style.width = `${percentage}%`;
+            updateUserRoundOptions();
+            renderUserPromoQueue();
+        }
+
+        function updateUserRoundOptions() {
+            const selector = document.getElementById('user-round-selector');
+            if (!selector) return;
+            const confirmedList = getConfirmedPromoParticipants();
+            const currentVal = selector.value || "1";
+            const totalRounds = Math.max(1, Math.ceil(confirmedList.length / MAX_PER_ROUND));
+            let optionsHTML = '';
+            for (let r = 1; r <= totalRounds; r++) {
+                const startNum = (r - 1) * MAX_PER_ROUND + 1;
+                const endNum = Math.min(r * MAX_PER_ROUND, MAX_BATCH);
+                optionsHTML += `<option value="${r}">Putaran #${r} (Urutan #${startNum} - #${endNum})</option>`;
+            }
+            selector.innerHTML = optionsHTML;
+            if (parseInt(currentVal) <= totalRounds) {
+                selector.value = currentVal;
+            }
+        }
+
+        function renderUserPromoQueue() {
+            const grid = document.getElementById('user-promo-queue-grid');
+            const selector = document.getElementById('user-round-selector');
+            if (!grid || !selector) return;
+
+            const confirmedList = getConfirmedPromoParticipants();
+            const round = parseInt(selector.value) || 1;
+            const startIndex = (round - 1) * MAX_PER_ROUND;
+            const slice = confirmedList.slice(startIndex, startIndex + MAX_PER_ROUND);
+
+            if (slice.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-6 text-slate-400 text-xs">Belum ada peserta terkonfirmasi bukti transfer pada putaran ini.</div>`;
+                return;
+            }
+
+            grid.innerHTML = slice.map(p => {
+                const platformConfig = p.sosmed === 'TikTok'
+                    ? { badge: 'bg-slate-900 text-white', icon: 'fa-brands fa-tiktok' }
+                    : p.sosmed === 'Instagram'
+                    ? { badge: 'bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white', icon: 'fa-brands fa-instagram' }
+                    : { badge: 'bg-red-600 text-white', icon: 'fa-brands fa-youtube' };
+
+                return `
+                <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm flex flex-col justify-between gap-2.5 hover:border-indigo-300 transition-all">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 font-extrabold text-xs border border-indigo-100">
+                            Giliran #${p.promoOrder}
+                        </span>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md ${platformConfig.badge}">
+                            <i class="${platformConfig.icon}"></i> ${p.sosmed}
+                        </span>
+                    </div>
+                    <div>
+                        <div class="font-bold text-slate-900 text-sm truncate" title="${p.account}">${p.account}</div>
+                        <div class="text-xs text-slate-500 truncate">a/n ${p.name}</div>
+                    </div>
+                    <div class="flex flex-wrap gap-1 pt-1 border-t border-slate-100">
+                        ${p.actions.map(act => `<span class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded">${act}</span>`).join('')}
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // Submit Form Pendaftaran Peserta
+        document.getElementById('registration-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            if (participants.length >= MAX_BATCH) {
+                showToast("Maaf, kuota Batch ini (50 orang) sudah penuh!", "error");
+                return;
+            }
+
+            const name = document.getElementById('reg-name').value.trim();
+            const wa = document.getElementById('reg-wa').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const sosmedEl = document.querySelector('input[name="sosmed"]:checked');
+            const account = document.getElementById('reg-account').value.trim();
+            const actionEls = document.querySelectorAll('.action-checkbox:checked');
+
+            if (!sosmedEl) {
+                showToast("Silakan pilih 1 akun sosial media (TikTok/Instagram/YouTube).", "error");
+                return;
+            }
+
+            if (actionEls.length === 0 || actionEls.length > 2) {
+                showToast("Silakan pilih minimal 1 dan maksimal 2 Action promosi.", "error");
+                return;
+            }
+
+            const proofInput = document.getElementById('reg-proof-upload');
+            if (!proofInput.files || proofInput.files.length === 0) {
+                showToast("Wajib upload bukti transfer BCA terlebih dahulu!", "error");
+                return;
+            }
+
+            const selectedActions = Array.from(actionEls).map(el => el.value);
+            const now = new Date();
+            const formattedDate = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            const trxId = "TRX-" + Math.floor(100000 + Math.random() * 900000);
+            const newOrder = participants.length + 1;
+
+            const newParticipant = {
+                id: trxId,
+                order: newOrder,
+                name: name,
+                wa: wa,
+                email: email,
+                sosmed: sosmedEl.value,
+                account: account,
+                actions: selectedActions,
+                paymentStatus: "Lunas (BCA) - Menunggu Cek Bukti",
+                proofFileName: uploadedProofData.fileName || proofInput.files[0].name,
+                proofDataUrl: uploadedProofData.dataUrl || "",
+                inPromoQueue: false,
+                promoOrder: null,
+                timestamp: formattedDate
+            };
+
+            participants.push(newParticipant);
+            lastCreatedParticipant = newParticipant;
+            updateQuotaUI();
+
+            // Tampilkan Resi Bukti Pembayaran
+            populateReceipt(newParticipant);
+            document.getElementById('user-form-card').classList.add('hidden');
+            document.getElementById('user-receipt-card').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast("Pendaftaran berhasil! Silakan kirim resi bukti transfer via Email.", "success");
+        });
+
+        function populateReceipt(data) {
+            document.getElementById('receipt-queue-badge').textContent = `Urutan #${data.order}`;
+            document.getElementById('rec-id').textContent = data.id;
+            document.getElementById('rec-date').textContent = data.timestamp;
+            document.getElementById('rec-name').textContent = data.name;
+            document.getElementById('rec-wa').textContent = data.wa;
+            document.getElementById('rec-email').textContent = data.email;
+            document.getElementById('rec-sosmed').textContent = data.sosmed;
+            document.getElementById('rec-account').textContent = data.account;
+            document.getElementById('rec-actions').textContent = data.actions.join(', ');
+            document.getElementById('rec-proof-file').textContent = data.proofFileName || 'Terlampir';
+        }
+
+        function buildReceiptString() {
+            if (!lastCreatedParticipant) return "";
+            const d = lastCreatedParticipant;
+            const note = document.getElementById('rec-sender-note').value.trim();
+
+            return `====================================
+RESI BUKTI PEMBAYARAN ARISAN FOLLOWERS
+====================================
+No. Transaksi : ${d.id}
+Urutan Daftar : #${d.order} (Batch Max 50)
+Waktu Daftar  : ${d.timestamp}
+
+DATA PESERTA:
+- Nama Lengkap : ${d.name}
+- No. WhatsApp : ${d.wa}
+- Email Aktif  : ${d.email}
+
+DETAIL PROMOSI:
+- Sosmed       : ${d.sosmed}
+- Akun Tujuan  : ${d.account}
+- Action       : ${d.actions.join(' & ')}
+
+PEMBAYARAN AWAL:
+- Tujuan       : BCA 6733124232 a/n FADILLAH ROHMAWAN
+- Status & Bukti: ${d.paymentStatus} (${d.proofFileName || 'Terlampir'})
+- Catatan      : ${note || 'Sudah melakukan transfer awal BCA'}
+====================================
+*Bukti transfer telah diunggah pada sistem pendaftaran.`;
+        }
+
+        function sendReceiptByEmail() {
+            if (!lastCreatedParticipant) return;
+            const subject = encodeURIComponent(`[Resi Pembayaran] Arisan Followers - ${lastCreatedParticipant.name} (${lastCreatedParticipant.id})`);
+            const body = encodeURIComponent(buildReceiptString());
+            window.open(`mailto:${ADMIN_CREDENTIALS.email}?subject=${subject}&body=${body}`, '_blank');
+            showToast("Membuka aplikasi Email untuk mengirim resi bukti pembayaran...", "info");
+        }
+
+        function copyReceiptText() {
+            const text = buildReceiptString();
+            const tempArea = document.createElement("textarea");
+            tempArea.value = text;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempArea);
+            showToast("Teks resi bukti pembayaran berhasil disalin!", "success");
+        }
+
+        function resetToNewRegistration() {
+            document.getElementById('registration-form').reset();
+            uploadedProofData = { fileName: "", dataUrl: "" };
+            const pill = document.getElementById('proof-status-pill');
+            if (pill) {
+                pill.textContent = "Belum Upload Bukti";
+                pill.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200";
+            }
+            const previewBox = document.getElementById('proof-preview-box');
+            if (previewBox) previewBox.classList.add('hidden');
+            document.getElementById('action-counter-badge').textContent = "Pilih Maksimal 2 Action (0/2)";
+            document.getElementById('action-counter-badge').className = "text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-lg";
+            document.getElementById('user-receipt-card').classList.add('hidden');
+            document.getElementById('user-form-card').classList.remove('hidden');
+        }
+
+        // ==========================================
+        // LOGIKA LOGIN & DASHBOARD ADMIN
+        // ==========================================
+        document.getElementById('admin-login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const waInput = document.getElementById('admin-wa-input').value.trim();
+            const passInput = document.getElementById('admin-pass-input').value.trim();
+
+            if (waInput === ADMIN_CREDENTIALS.wa && passInput === ADMIN_CREDENTIALS.password) {
+                isAdminLoggedIn = true;
+                document.getElementById('logged-admin-wa').textContent = `WA: ${waInput}`;
+                document.getElementById('admin-login-form').reset();
+                showToast("Login Admin berhasil! Selamat datang.", "success");
+                switchView('admin');
+            } else {
+                showToast("Nomor WhatsApp atau Password Admin salah!", "error");
+            }
+        });
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            showToast("Anda telah keluar dari mode Admin.", "info");
+            switchView('user');
+        }
+
+        function switchAdminTab(tabName) {
+            const tabs = ['schedule', 'paid', 'announcement', 'documents'];
+            tabs.forEach(t => {
+                const panel = document.getElementById(`admin-tab-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (!panel || !btn) return;
+                if (t === tabName) {
+                    panel.classList.remove('hidden');
+                    btn.className = "px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white whitespace-nowrap transition-all";
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = "px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 whitespace-nowrap transition-all";
+                }
+            });
+
+            if (tabName === 'announcement') generateAnnouncementText();
+            if (tabName === 'paid') renderPaidParticipantsTable();
+            if (tabName === 'documents') renderParticipantsTable();
+        }
+
+        function refreshAdminDashboard() {
+            const total = participants.length;
+            const sisa = Math.max(0, MAX_BATCH - total);
+            const confirmedPromo = getConfirmedPromoParticipants();
+            const totalRounds = Math.max(1, Math.ceil(confirmedPromo.length / MAX_PER_ROUND));
+
+            document.getElementById('admin-total-peserta').textContent = total;
+            document.getElementById('admin-sisa-kuota').textContent = sisa;
+            document.getElementById('admin-total-rounds').textContent = totalRounds;
+
+            let roundOptions = '';
+            for (let r = 1; r <= totalRounds; r++) {
+                const startNum = (r - 1) * MAX_PER_ROUND + 1;
+                const endNum = Math.min(r * MAX_PER_ROUND, MAX_BATCH);
+                roundOptions += `<option value="${r}">Putaran #${r} (Urutan #${startNum} - #${endNum})</option>`;
+            }
+            document.getElementById('round-selector').innerHTML = roundOptions;
+            document.getElementById('announce-round-select').innerHTML = roundOptions;
+
+            const paidCount = participants.filter(p => p.paymentStatus.includes('Lunas')).length;
+            const paidBadge = document.getElementById('paid-count-badge');
+            if (paidBadge) paidBadge.textContent = paidCount;
+
+            renderAdminSchedule();
+            renderPaidParticipantsTable();
+            renderParticipantsTable();
+            generateAnnouncementText();
+        }
+
+        function renderPaidParticipantsTable() {
+            const tbody = document.getElementById('paid-participants-body');
+            if (!tbody) return;
+
+            const paidList = participants
+                .filter(p => p.paymentStatus.includes('Lunas'))
+                .sort((a, b) => a.order - b.order);
+
+            if (paidList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 text-xs">Belum ada peserta yang berstatus pembayaran BCA.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = paidList.map(p => {
+                const queueBadge = p.inPromoQueue
+                    ? `<span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-extrabold text-xs border border-emerald-200">Promo #${p.promoOrder}</span>`
+                    : `<span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-bold text-xs border border-amber-200">Daftar #${p.order} (Belum Masuk)</span>`;
+
+                const confirmBtn = p.inPromoQueue
+                    ? `<button onclick="toggleConfirmPromoQueue('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold border border-emerald-300 transition-all inline-flex items-center gap-1" title="Klik untuk membatalkan status masuk urutan promosi">
+                            <i class="fa-solid fa-check-double"></i> Sudah Masuk Urutan
+                       </button>`
+                    : `<button onclick="toggleConfirmPromoQueue('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition-all inline-flex items-center gap-1">
+                            <i class="fa-solid fa-circle-check"></i> Konfirmasi Masuk Urutan Promosi
+                       </button>`;
+
+                return `
+                <tr class="hover:bg-emerald-50/40 transition-colors">
+                    <td class="py-3.5 px-4">${queueBadge}</td>
+                    <td class="py-3.5 px-4 font-mono text-xs font-bold text-slate-700">${p.id}</td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-slate-900">${p.name}</div>
+                        <div class="text-[11px] text-slate-400">${p.timestamp}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs font-semibold text-slate-700">${p.wa}</td>
+                    <td class="py-3.5 px-4">
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${p.sosmed}</span>
+                        <div class="font-semibold text-xs text-indigo-700 mt-1">${p.account}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="flex flex-wrap gap-1">
+                            ${p.actions.map(a => `<span class="text-[11px] bg-indigo-50 text-indigo-700 border border-indigo-100 px-2 py-0.5 rounded font-medium">${a}</span>`).join('')}
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 space-y-1.5">
+                        <div class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg ${p.inPromoQueue ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                            <i class="fa-solid ${p.inPromoQueue ? 'fa-circle-check' : 'fa-clock'}"></i> ${p.inPromoQueue ? 'Bukti Terverifikasi' : 'Cek Bukti Transfer'}
+                        </div>
+                        <div>
+                            <button onclick="viewProofModal('${p.id}')" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg border border-indigo-200 transition-all">
+                                <i class="fa-solid fa-paperclip"></i> ${p.proofFileName || 'Bukti_Transfer.jpg'}
+                            </button>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4">${confirmBtn}</td>
+                    <td class="py-3.5 px-4 text-right">
+                        <div class="inline-flex items-center justify-end gap-1.5">
+                            <button onclick="sendResiToParticipant('${p.id}', 'wa')" title="Kirim Resi via WhatsApp" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-all inline-flex items-center gap-1">
+                                <i class="fa-brands fa-whatsapp"></i> Send Resi
+                            </button>
+                            <button onclick="sendResiToParticipant('${p.id}', 'email')" title="Kirim Resi via Email" class="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition-all">
+                                <i class="fa-solid fa-envelope"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        function toggleConfirmPromoQueue(id) {
+            const p = participants.find(item => item.id === id);
+            if (!p) return;
+
+            if (!p.inPromoQueue) {
+                p.inPromoQueue = true;
+                p.paymentStatus = "Lunas (BCA) - Terverifikasi";
+                recalculatePromoOrders();
+                updateQuotaUI();
+                refreshAdminDashboard();
+                showToast(`Bukti transfer ${p.name} dikonfirmasi & masuk Urutan Promosi #${p.promoOrder}!`, "success");
+            } else {
+                p.inPromoQueue = false;
+                p.promoOrder = null;
+                p.paymentStatus = "Lunas (BCA) - Menunggu Cek Bukti";
+                recalculatePromoOrders();
+                updateQuotaUI();
+                refreshAdminDashboard();
+                showToast(`${p.name} dikeluarkan dari urutan promosi (perlu cek ulang bukti).`, "warning");
+            }
+        }
+
+        function exportDocumentPDF() {
+            const printWindow = window.open('', '_blank');
+            if (!printWindow) {
+                showToast("Pop-up diblokir browser. Izinkan pop-up untuk Export PDF.", "warning");
+                return;
+            }
+
+            const rowsHTML = participants.map(p => `
+                <tr>
+                    <td style="border:1px solid #cbd5e1;padding:8px;font-weight:bold;text-align:center;">#${p.order}</td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;">${p.id}</td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;font-weight:bold;">${p.name}</td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;">${p.wa}<br><span style="font-size:11px;color:#475569;">${p.email}</span></td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;"><strong>${p.sosmed}</strong>: ${p.account}</td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;">${p.actions.join(', ')}</td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;color:#047857;font-weight:bold;">${p.paymentStatus}<br><span style="font-size:10px;color:#334155;">File: ${p.proofFileName || 'Terlampir'}</span></td>
+                </tr>
+            `).join('');
+
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Document Peserta Arisan Followers - Batch #1</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 24px; color: #0f172a; }
+                        h1 { font-size: 20px; margin-bottom: 4px; }
+                        p { font-size: 12px; color: #475569; margin-top: 0; margin-bottom: 16px; }
+                        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+                        th { background: #1e293b; color: #ffffff; padding: 10px 8px; text-align: left; border: 1px solid #1e293b; }
+                    </style>
+                </head>
+                <body>
+                    <h1>DOCUMENT PESERTA ARISAN FOLLOWERS (BATCH #1)</h1>
+                    <p>Total Terdaftar: ${participants.length} / 50 Peserta &bull; Rekening Tujuan: BCA 6733124232 a/n FADILLAH ROHMAWAN</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="text-align:center;">Urutan</th>
+                                <th>ID Resi</th>
+                                <th>Nama Lengkap</th>
+                                <th>Kontak (WA &amp; Email)</th>
+                                <th>Platform &amp; Akun</th>
+                                <th>Action Promosi</th>
+                                <th>Status Payment &amp; Bukti</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHTML}</tbody>
+                    </table>
+                    <script>
+                        window.onload = function() { window.print(); };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            showToast("Menyiapkan halaman Export PDF...", "success");
+        }
+
+        // Render Jadwal Giliran (Max 4 Orang per Putaran sesuai urutan daftar)
+        function renderAdminSchedule() {
+            const round = parseInt(document.getElementById('round-selector').value) || 1;
+            const confirmedList = getConfirmedPromoParticipants();
+            const startIndex = (round - 1) * MAX_PER_ROUND;
+            const roundParticipants = confirmedList.slice(startIndex, startIndex + MAX_PER_ROUND);
+            const grid = document.getElementById('schedule-grid');
+
+            if (roundParticipants.length === 0) {
+                grid.innerHTML = `<div class="col-span-2 text-center py-8 text-slate-400 text-sm">Belum ada peserta terkonfirmasi bukti transfer pada putaran ini.</div>`;
+                return;
+            }
+
+            grid.innerHTML = roundParticipants.map(p => {
+                const badgeColor = p.sosmed === 'TikTok' ? 'bg-slate-900 text-white' : p.sosmed === 'Instagram' ? 'bg-pink-600 text-white' : 'bg-red-600 text-white';
+                return `
+                <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/60 flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-extrabold text-xs flex items-center justify-center">#${p.promoOrder}</span>
+                            <div>
+                                <div class="font-bold text-slate-900 text-sm">${p.name}</div>
+                                <div class="text-xs text-slate-500">${p.wa}</div>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${badgeColor}">${p.sosmed}</span>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg border border-slate-200 space-y-1.5">
+                        <div class="text-xs text-slate-500">Target Akun: <strong class="text-slate-900">${p.account}</strong></div>
+                        <div class="text-xs text-slate-500">Action Wajib: <span class="font-bold text-emerald-700">${p.actions.join(' + ')}</span></div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // Generator Pengumuman Promosi
+        function generateAnnouncementText() {
+            const round = parseInt(document.getElementById('announce-round-select').value) || 1;
+            const note = document.getElementById('announce-note-input').value.trim();
+            const confirmedList = getConfirmedPromoParticipants();
+            const startIndex = (round - 1) * MAX_PER_ROUND;
+            const roundParticipants = confirmedList.slice(startIndex, startIndex + MAX_PER_ROUND);
+
+            let listText = roundParticipants.map((p, idx) => {
+                return `${idx + 1}. *${p.sosmed}* : ${p.account} (a/n ${p.name})\n   👉 *Action:* ${p.actions.join(' & ')}`;
+            }).join('\n\n');
+
+            if (!listText) listText = "(Belum ada peserta terkonfirmasi di putaran ini)";
+
+            const fullAnnouncement = `📢 *PENGUMUMAN ARISAN FOLLOWERS*
+🔥 *Putaran #${round}* (Maksimal 4 Akun)
+
+Berikut daftar akun yang wajib kita support bersama hari ini:
+
+${listText}
+
+📝 *NOTE / INFORMASI TAMBAHAN:*
+${note || '-'}
+
+Terima kasih atas kerja samanya! Semangat tumbuh bersama 🚀`;
+
+            document.getElementById('announcement-preview-box').textContent = fullAnnouncement;
+        }
+
+        function copyAnnouncement() {
+            const text = document.getElementById('announcement-preview-box').textContent;
+            const tempArea = document.createElement("textarea");
+            tempArea.value = text;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempArea);
+            showToast("Pengumuman promosi berhasil disalin! Siap dibagikan.", "success");
+        }
+
+        // Menyalin daftar peserta yang sudah melakukan pembayaran sesuai urutan
+        function copyPaidParticipantsList() {
+            const paidList = participants
+                .filter(p => p.paymentStatus.includes('Lunas'))
+                .sort((a, b) => a.order - b.order);
+
+            if (paidList.length === 0) {
+                showToast("Belum ada peserta yang berstatus pembayaran BCA.", "warning");
+                return;
+            }
+
+            const lines = paidList.map((p, idx) => {
+                const promoLabel = p.inPromoQueue ? `Promo #${p.promoOrder}` : `Daftar #${p.order} (Menunggu Konfirmasi Urutan)`;
+                return `${idx + 1}. ${p.name} [${promoLabel}] - ${p.sosmed}: ${p.account} (${p.actions.join(' & ')}) | Bukti: ${p.proofFileName || 'Terlampir'}`;
+            });
+
+            const text = `LIST PESERTA SUDAH PAYMENT (BCA)\nTotal: ${paidList.length} Peserta\n\n${lines.join('\n')}`;
+            const tempArea = document.createElement("textarea");
+            tempArea.value = text;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempArea);
+            showToast("List peserta sudah payment berhasil disalin!", "success");
+        }
+
+        // Mengirim resi konfirmasi kepada peserta via WhatsApp atau Email
+        function sendResiToParticipant(id, channel = 'wa') {
+            const p = participants.find(item => item.id === id);
+            if (!p) return;
+
+            const queueInfo = p.inPromoQueue ? `Urutan Promosi #${p.promoOrder}` : `Urutan Daftar #${p.order} (Menunggu Konfirmasi Urutan)`;
+            const message = `Halo *${p.name}*, berikut resi konfirmasi pendaftaran *Arisan Followers*:\n` +
+                `- ID Transaksi: ${p.id}\n` +
+                `- Status Giliran: ${queueInfo}\n` +
+                `- Sosmed & Akun: ${p.sosmed} (${p.account})\n` +
+                `- Action: ${p.actions.join(' & ')}\n` +
+                `- Bukti Transfer: ${p.proofFileName || 'Terlampir'}\n` +
+                `- Status Pembayaran: ${p.paymentStatus}`;
+
+            if (channel === 'email') {
+                const subject = encodeURIComponent(`[Resi Arisan Followers] ${p.id} - ${p.name}`);
+                const body = encodeURIComponent(message);
+                window.open(`mailto:${p.email}?subject=${subject}&body=${body}`, '_blank');
+                showToast(`Membuka Email untuk mengirim resi ke ${p.email}...`, "info");
+            } else {
+                let cleanWa = p.wa.replace(/[^0-9]/g, '');
+                if (cleanWa.startsWith('0')) cleanWa = '62' + cleanWa.slice(1);
+                window.open(`https://wa.me/${cleanWa}?text=${encodeURIComponent(message)}`, '_blank');
+                showToast(`Membuka WhatsApp untuk mengirim resi ke ${p.name}...`, "success");
+            }
+        }
+
+        // Menampilkan modal bukti transfer peserta
+        function viewProofModal(id) {
+            const p = participants.find(item => item.id === id);
+            if (!p) return;
+
+            const modal = document.getElementById('proof-modal');
+            const titleEl = document.getElementById('modal-proof-title');
+            const contentEl = document.getElementById('modal-proof-content');
+
+            titleEl.textContent = `Bukti Transfer BCA - ${p.name} (${p.id})`;
+
+            if (p.proofDataUrl) {
+                contentEl.innerHTML = `
+                    <img src="${p.proofDataUrl}" alt="Bukti Transfer ${p.name}" class="max-h-72 mx-auto rounded-lg border border-slate-200 object-contain mb-3">
+                    <div class="text-xs font-semibold text-slate-700">File: ${p.proofFileName}</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">Status: ${p.paymentStatus}</div>
+                `;
+            } else {
+                contentEl.innerHTML = `
+                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl mx-auto mb-2.5">
+                        <i class="fa-solid fa-file-invoice"></i>
+                    </div>
+                    <div class="text-sm font-bold text-slate-800">${p.proofFileName || 'Bukti_Transfer_BCA.jpg'}</div>
+                    <div class="text-xs text-slate-500 mt-1">Peserta: <strong>${p.name}</strong> &bull; Rekening Tujuan: BCA 6733124232 (FADILLAH ROHMAWAN)</div>
+                    <div class="mt-2 inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">${p.paymentStatus}</div>
+                `;
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeProofModal() {
+            const modal = document.getElementById('proof-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        // Render Tabel Hasil Document Peserta
+        function renderParticipantsTable() {
+            const tbody = document.getElementById('participants-table-body');
+            tbody.innerHTML = participants.map(p => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-3.5 px-4 font-extrabold text-indigo-600">#${p.order}</td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-slate-900">${p.name}</div>
+                        <div class="text-xs text-slate-400 font-mono">${p.id}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs">
+                        <div class="font-semibold text-slate-700">${p.wa}</div>
+                        <div class="text-slate-500">${p.email}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${p.sosmed}</span>
+                        <div class="font-semibold text-xs text-indigo-700 mt-1">${p.account}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="flex flex-wrap gap-1">
+                            ${p.actions.map(a => `<span class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded font-medium">${a}</span>`).join('')}
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 space-y-1.5">
+                        <div>
+                            <button onclick="togglePaymentStatus('${p.id}')" class="text-xs font-bold px-2.5 py-1 rounded-lg ${p.paymentStatus.includes('Lunas') ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                                ${p.paymentStatus}
+                            </button>
+                        </div>
+                        <button onclick="viewProofModal('${p.id}')" class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
+                            <i class="fa-solid fa-paperclip"></i> ${p.proofFileName || 'Bukti Transfer'}
+                        </button>
+                    </td>
+                    <td class="py-3.5 px-4 text-right">
+                        <div class="inline-flex items-center justify-end gap-1.5">
+                            <button onclick="sendResiToParticipant('${p.id}', 'wa')" title="Kirim Resi ke Peserta" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all inline-flex items-center gap-1">
+                                <i class="fa-brands fa-whatsapp"></i> Send Resi
+                            </button>
+                            <button onclick="deleteParticipant('${p.id}')" title="Hapus Peserta" class="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-all">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function togglePaymentStatus(id) {
+            const p = participants.find(item => item.id === id);
+            if (p) {
+                if (p.paymentStatus.includes('Lunas')) {
+                    p.paymentStatus = 'Menunggu Verifikasi';
+                    p.inPromoQueue = false;
+                    p.promoOrder = null;
+                } else {
+                    p.paymentStatus = 'Lunas (BCA) - Menunggu Cek Bukti';
+                }
+                recalculatePromoOrders();
+                updateQuotaUI();
+                refreshAdminDashboard();
+                showToast(`Status pembayaran ${p.name} diperbarui.`, "info");
+            }
+        }
+
+        function deleteParticipant(id) {
+            participants = participants.filter(item => item.id !== id);
+            participants.forEach((item, index) => item.order = index + 1);
+            recalculatePromoOrders();
+            updateQuotaUI();
+            refreshAdminDashboard();
+            showToast("Data peserta dihapus dan urutan diperbarui.", "warning");
+        }
+
+        function exportDocumentCSV() {
+            const headers = ["Urutan", "ID Transaksi", "Nama Lengkap", "No WhatsApp", "Email Aktif", "Platform Sosmed", "Akun Sosmed", "Action Dipilih", "Status Pembayaran", "File Bukti Transfer", "Waktu Daftar"];
+            const rows = participants.map(p => [
+                p.order,
+                p.id,
+                `"${p.name}"`,
+                `"${p.wa}"`,
+                `"${p.email}"`,
+                p.sosmed,
+                `"${p.account}"`,
+                `"${p.actions.join(' & ')}"`,
+                `"${p.paymentStatus}"`,
+                `"${p.proofFileName || 'Terlampir'}"`,
+                `"${p.timestamp}"`
+            ]);
+
+            const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "Document_Peserta_Arisan_Followers_Batch1.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Document peserta berhasil diunduh (.CSV)!", "success");
+        }
+
+        // Inisialisasi awal saat halaman dimuat
+        window.onload = function() {
+            updateQuotaUI();
+        };
+    </script>
+</body>
+</html>
